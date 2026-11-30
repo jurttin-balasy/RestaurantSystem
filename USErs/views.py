@@ -106,7 +106,7 @@ class UserView(viewsets.GenericViewSet):
 
 
     @extend_schema(methods=['POST'], request=ResetPasswordSerializer, responses={200: dict})
-    @action(detail=False, methods=['post'], url_path='reset_password')
+    @action(detail=False, methods=['post'], url_path='reset-password')
     def reset_password(self, request):
         serializer = self.get_serializer(data=request.data)
         
