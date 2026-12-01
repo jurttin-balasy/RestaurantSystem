@@ -3,12 +3,13 @@ from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from . import models
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, filters
 from drf_spectacular.utils import extend_schema
 from USErs.permissions import IsCustomerOwner
-
 from .permissions import AdminReservation
 from . import serializers
+from django_filters.rest_framework import DjangoFilterBackend
+import django_filters
 
 # api/my_reservations/
 class ReservationMe(viewsets.GenericViewSet):
@@ -75,6 +76,13 @@ class ReservationMe(viewsets.GenericViewSet):
 
 
 
+class ReservationFilter(django_filters.FilterSet):
+    # Query'da ?date=... keladi, bazada reservation_date bo'yicha filtrlaydi
+    date = django_filters.DateFilter(field_name="reservation_date")
+
+    class Meta:
+        model = models.Reservation
+        fields = ["date", 'status']
 
 # api/reservations/
 class AdminReservationViewSet(mixins.ListModelMixin,
@@ -84,7 +92,10 @@ class AdminReservationViewSet(mixins.ListModelMixin,
     permission_classes = [AdminReservation]
     http_method_names = ['get', 'patch']
 
-    
+  
+    filterset_class = ReservationFilter
+
+
     def get_queryset(self):
         user = self.request.user
         admin = getattr(user, 'adminler', None)
@@ -113,11 +124,11 @@ class AdminReservationViewSet(mixins.ListModelMixin,
             table = updated_reservation.table
             new_status = updated_reservation.status
 
-            if new_status == 'confirmed':
-                table.status = 'occupied'
-                table.save()
+            # if new_status == 'confirmed':
+            #     table.status = 'occupied'
+            #     table.save()
                 
-            elif new_status in ['completed', 'cancelled']:
+            if new_status in ['completed', 'cancelled']:
                 table.status = 'free'
                 table.save()
 

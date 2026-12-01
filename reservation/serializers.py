@@ -42,7 +42,7 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
         input_formats=['%H:%M', '%H-%M']
     )
     created_at = serializers.DateTimeField(
-        format='%d-%m-%Y %H:%M',
+        format='%d-%m-%Y %H:%M:%S',
         read_only=True
     )
     client = CustomerMiniSerializer(read_only=True)
@@ -124,12 +124,12 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
 
 class ReservationListSerializer(serializers.ModelSerializer):
     reservation_date = serializers.DateField(
-        format="%d-%m-%Y",
+        format="%Y-%m-%d",
         input_formats=['%d-%m-%Y', '%d.%m.%Y']
     )
 
     reservation_time = serializers.TimeField(
-        format='%H:%M',
+        format='%H:%M:%S',
         input_formats=['%H:%M', '%H-%M']
 
     )
@@ -158,12 +158,12 @@ class ReservationMeSerializer(serializers.ModelSerializer):
     table = TableMiniSerializer(read_only=True)
     
     reservation_date = serializers.DateField(
-        format="%d-%m-%Y",
+        format="%Y-%m-%d",
         input_formats=['%d-%m-%Y', '%d.%m.%Y']
     )
 
     reservation_time = serializers.TimeField(
-        format='%H:%M',
+        format='%H:%M:%S',
         input_formats=['%H:%M', '%H-%M']
 
     )
