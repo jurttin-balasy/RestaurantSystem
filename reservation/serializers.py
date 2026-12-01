@@ -34,11 +34,11 @@ class RestoranMiniSerializer(serializers.ModelSerializer):
 
 class ReservationCreateSerializer(serializers.ModelSerializer):
     reservation_date = serializers.DateField(
-        format="%d-%m-%Y",
+        format="%Y-%m-%d",
         input_formats=['%d-%m-%Y', '%d.%m.%Y']
     )
     reservation_time = serializers.TimeField(
-        format='%H:%M',
+        format='%H:%M:%S',
         input_formats=['%H:%M', '%H-%M']
     )
     created_at = serializers.DateTimeField(
