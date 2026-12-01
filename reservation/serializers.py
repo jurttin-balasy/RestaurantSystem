@@ -60,7 +60,7 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
             'reservation_time', 
             'duration_hours'
         )
-        read_only_fields = ('restaurant', 'client', 'created_at', 'status')
+        read_only_fields = ('restaurant', 'client', 'status')
 
     def validate(self, attrs):
         table = attrs.get('table')
@@ -150,6 +150,7 @@ class ReservationListSerializer(serializers.ModelSerializer):
             'duration_hours',
             'status'
         )
+        read_only_fields = ('created_at', )
 
 
 

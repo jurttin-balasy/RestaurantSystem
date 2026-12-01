@@ -16,6 +16,8 @@ from django.db.models import Exists, OuterRef
 from order.models import Order 
 from reservation.models import Reservation 
 
+from reservation.services import complete_expired_reservations
+
 from .serializers import (
     RestaurantListSerializer, 
     CategoryListSerializer, DishListSerializer, 
@@ -112,7 +114,6 @@ class RestaurantViewSet(viewsets.ModelViewSet):
             return StockTransationSerializer
 
         
-
         if self.action =='available_tables':
             return TableListSerializer
             
@@ -187,7 +188,9 @@ class RestaurantViewSet(viewsets.ModelViewSet):
     def tables(self, request, pk=None):
         restaurant = self.get_object()
         if request.method == "GET":
-            tables = restaurant.tables.all()
+            complete_expired_reservations()
+
+            tables = restaurant.tables.all().order_by('id')
             table_status=request.query_params.get('status')
 
             if table_status:
@@ -214,7 +217,10 @@ class RestaurantViewSet(viewsets.ModelViewSet):
                 serializer = TableListSerializer(page, many=True)
                 return self.get_paginated_response(serializer.data)
             
+            serializer = TableListSerializer(tables, many=True)
+            return Response(serializer.data)
 
+        
         if request.method == "POST":
             serializer = TableListSerializer(data=request.data)
             if serializer.is_valid():
@@ -281,11 +287,12 @@ class RestaurantViewSet(viewsets.ModelViewSet):
         #     return Response(serializer.data, status=status.HTTP_200_OK)
 
         if request.method == "POST":
-            serializer = self.get_serializer(data=request.data)
+            serializer = ReservationCreateSerializer(data=request.data)
             if serializer.is_valid():
                 customer = getattr(request.user, 'customers', None)
-                serializer.save(restaurant=restaurant, client=customer)
-                return Response(serializer.data, status=status.HTTP_201_CREATED)
+                reservation = serializer.save(restaurant=restaurant, client=customer)
+                response_serializer = ReservationListSerializer(reservation)
+                return Response(response_serializer.data, status=status.HTTP_201_CREATED)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 

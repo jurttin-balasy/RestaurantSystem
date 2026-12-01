@@ -11,6 +11,8 @@ from . import serializers
 from django_filters.rest_framework import DjangoFilterBackend
 import django_filters
 
+from .services import complete_expired_reservations
+
 # api/my_reservations/
 class ReservationMe(viewsets.GenericViewSet):
     serializer_class = serializers.ReservationMeSerializer
@@ -77,16 +79,15 @@ class ReservationMe(viewsets.GenericViewSet):
 
 
 class ReservationFilter(django_filters.FilterSet):
-    # Query'da ?date=... keladi, bazada reservation_date bo'yicha filtrlaydi
     date = django_filters.DateFilter(field_name="reservation_date")
 
     class Meta:
         model = models.Reservation
         fields = ["date", 'status']
 
+
 # api/reservations/
-class AdminReservationViewSet(mixins.ListModelMixin,
-                              viewsets.GenericViewSet):
+class AdminReservationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     queryset = models.Reservation.objects.all()
     serializer_class = serializers.ReservationListSerializer
     permission_classes = [AdminReservation]
@@ -106,7 +107,9 @@ class AdminReservationViewSet(mixins.ListModelMixin,
             return models.Reservation.objects.filter(restaurant=waiter.restaurant).select_related('table', 'client')
         return models.Reservation.objects.none()
 
-
+    def list(self, request, *args, **kwargs):
+        complete_expired_reservations()
+        return super().list(request, *args, **kwargs)
     
     @extend_schema(
         methods=["PATCH"], 
