@@ -176,9 +176,9 @@ class XizmetkerSerializer(ModelSerializer):
     # first_name = CharField(write_only=True, required=True, allow_blank=False)
     # last_name = CharField(write_only=True, required=True, allow_blank=False)
 
-    phone_number = CharField(source='user.phone_number')
+    phone_number = CharField(source='user.phone_number', read_only=True)
     first_name = CharField(source='user.first_name')
-    last_name = CharField(source='user.last_name')
+    last_name = CharField(source='user.last_name', read_only=True)
     password = CharField(write_only=True)
 
     
@@ -186,8 +186,8 @@ class XizmetkerSerializer(ModelSerializer):
 
     class Meta:
         model = Xizmetker
-        fields = ('id', 'restaurant', 'phone_number', 'is_active','first_name', 'last_name', 'password', 'role')
-        read_only_fields = ('restaurant',)
+        fields = ('id', 'restaurant', 'phone_number', 'is_active', 'first_name', 'last_name', 'password', 'role')
+        read_only_fields = ('restaurant', 'phone_number', 'last_name')
 
     
     def create(self, validated_data):
@@ -212,7 +212,7 @@ class XizmetkerSerializer(ModelSerializer):
 
     def update(self, instance, validated_data):
         user_data = validated_data.pop('user')
-        phone_number = user_data.get("phone_number", None)
+        # phone_number = user_data.get("phone_number", None)
         first_name = user_data.get("first_name", None)
         last_name = user_data.get("last_name", None)
         password = validated_data.pop("password", None)
@@ -220,8 +220,8 @@ class XizmetkerSerializer(ModelSerializer):
         with transaction.atomic():
             # 2. User modelin janalaymiz
             user = instance.user
-            if phone_number is not None:
-                user.phone_number = phone_number
+            # if phone_number is not None:
+            #     user.phone_number = phone_number
             if first_name is not None:
                 user.first_name = first_name
             if last_name is not None:
