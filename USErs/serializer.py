@@ -211,25 +211,31 @@ class XizmetkerSerializer(ModelSerializer):
         return xizmetker  
 
     def update(self, instance, validated_data):
-        user_data = validated_data.pop('user')
+        user_data = validated_data.pop('user', {})
         # phone_number = user_data.get("phone_number", None)
-        first_name = user_data.get("first_name", None)
+        # first_name = user_data.get("first_name", None)
         last_name = user_data.get("last_name", None)
         password = validated_data.pop("password", None)
 
         with transaction.atomic():
             # 2. User modelin janalaymiz
             user = instance.user
+            user_update=False
+
             # if phone_number is not None:
             #     user.phone_number = phone_number
-            if first_name is not None:
-                user.first_name = first_name
+            # if first_name is not None:
+            #     user.first_name = first_name
+            
             if last_name is not None:
                 user.last_name = last_name
+                user_update=True
             if password:
                 user.set_password(password)  # Paroldi xeshlap saqlaw!
-
-            user.save()
+                user_update=True
+            
+            if user_update:
+                user.save()
 
             # 3. Xizmetker modelinin ozin janalaymiz
             for attr, value in validated_data.items():
