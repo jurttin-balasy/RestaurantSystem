@@ -11,7 +11,7 @@ from . import serializers
 from django_filters.rest_framework import DjangoFilterBackend
 import django_filters
 
-from .services import complete_expired_reservations
+from .services import complete_expired_reservations, expire_outdated_reservations
 
 # api/my_reservations/
 class ReservationMe(viewsets.GenericViewSet):
@@ -22,6 +22,9 @@ class ReservationMe(viewsets.GenericViewSet):
     @extend_schema(methods=['GET'], responses={200:serializers.ReservationMeSerializer(many=True)})
     @action(detail=False, methods=['get'])
     def my(self, request):
+        expire_outdated_reservations()
+
+
         user = request.user
         customer = getattr(user, 'customers', None)
         if not customer:
@@ -35,6 +38,9 @@ class ReservationMe(viewsets.GenericViewSet):
     @extend_schema(methods=['PATCH'], request=None, responses={200: serializers.ReservationMeSerializer})
     @action(detail=True, methods=['patch'], url_path='cancel')
     def cancel(self, request, pk=None):
+        expire_outdated_reservations()
+
+
         user = request.user
         customer = getattr(user, 'customers', None)
         
@@ -108,7 +114,8 @@ class AdminReservationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         return models.Reservation.objects.none()
 
     def list(self, request, *args, **kwargs):
-        complete_expired_reservations()
+        # complete_expired_reservations()
+        expire_outdated_reservations()
         return super().list(request, *args, **kwargs)
     
     @extend_schema(

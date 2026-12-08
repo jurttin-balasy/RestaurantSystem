@@ -70,10 +70,13 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
 
 
         now = timezone.now()
+        if timezone.is_aware(now):
+            now = timezone.localtime(now)
+
         reservation_datetime = datetime.combine(res_date, res_time)
 
-        if timezone.is_aware(timezone.now()):
-            reservation_datetime = timezone.make_aware(reservation_datetime)
+        if timezone.is_aware(now):
+            reservation_datetime = timezone.make_aware(reservation_datetime, timezone.get_current_timezone())
 
         if reservation_datetime < now:
             raise serializers.ValidationError(
@@ -81,9 +84,8 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
 
 
         view = self.context.get('view')
-        restoran_id = None
-        if view and hasattr(view, 'kwargs'):
-            restoran_id = view.kwargs.get('pk')
+        restoran_id = view.kwargs.get('pk') if (view and hasattr(view, 'kwargs')) else None 
+
 
         # 2. Tanlangan stol usi restoranga tiyisli ekenligini tekseriw
         if table and restoran_id:
@@ -102,7 +104,7 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
             existing_reservations = models.Reservation.objects.filter(
                 table=table,
                 reservation_date=res_date,
-                status__in=['jaratildi', 'tastiyiqlandi']
+                status__in=['pending', 'confirmed']
             )
 
             # eger UPDATE boip atirgan bolsa
@@ -185,10 +187,10 @@ class ReservationStatusUpdateSerializer(serializers.ModelSerializer):
         new_status = validated_data.get('status', instance.status)
 
         # Eger status 'jawildi' ga o'zgerse bronga jalgangan stol statusin ozgertemiz
-        if new_status == 'jawildi' and instance.table:
+        if new_status in ['completed', 'cancelled', 'expired'] and instance.table:
             table = instance.table
-            table.status = 'bos'
-            table.save()
+            table.status = 'free'
+            table.save(update_fields=['status'])
 
         instance.status = new_status
         instance.save()

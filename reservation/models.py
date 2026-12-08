@@ -7,6 +7,7 @@ class Reservation(models.Model):
     STATUS = (
         ('pending', 'pending'),
         ('confirmed', 'confirmed'),
+        ('expired', 'expired'),   # qosildi
         ('completed', 'completed'),
         ('cancelled', 'cancelled')
 
