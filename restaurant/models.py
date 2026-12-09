@@ -31,7 +31,7 @@ class Dish(models.Model):
     description = models.TextField(null=True, blank=True, verbose_name="Tariypi")
     price = models.DecimalField(verbose_name="Bahasi", max_digits=10, decimal_places=2)
     photo = models.ImageField(null=True, blank=True, verbose_name="Tagam suwreti")
-    is_available = models.BooleanField(default=False, verbose_name="Qol jetimliligi")
+    is_available = models.BooleanField(default=True, verbose_name="Qol jetimliligi")
 
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="dishes")
 

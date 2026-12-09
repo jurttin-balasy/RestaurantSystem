@@ -84,7 +84,7 @@ class CategoryEditSerializer(ModelSerializer):
 class DishCreateSerializer(ModelSerializer):
     class Meta:
         model = models.Dish
-        fields = ('id', 'category', 'name', 'price', 'is_available', 'description')
+        fields = ('id', 'category', 'name', 'price', 'description')
         read_only_fields = ('category', 'description')
 
 
