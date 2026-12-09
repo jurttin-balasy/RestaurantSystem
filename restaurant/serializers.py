@@ -84,8 +84,8 @@ class CategoryEditSerializer(ModelSerializer):
 class DishCreateSerializer(ModelSerializer):
     class Meta:
         model = models.Dish
-        fields = ('id', 'category', 'name', 'price', 'description')
-        read_only_fields = ('category', 'description')
+        fields = ('id', 'category', 'name', 'is_available', 'price', 'description')
+        read_only_fields = ('category', 'description', 'is_available')
 
 
 class DishListSerializer(ModelSerializer):
@@ -151,6 +151,12 @@ class IngredientDetailSerializer(ModelSerializer):
         fields = ('restaurant', 'id', 'name', 'current_stock', 'unit', 'min_stock')
         read_only_fields = ('restaurant', 'name', 'current_stock')
 
+
+class IngredientPartialpdateSerializer(ModelSerializer):
+    class Meta:
+        model = models.Ingredient
+        fields = ('id', "restaurant", "name", 'current_stock', 'unit', 'min_stock')
+        read_only_fields = ('id', 'restaurant', 'current_stock')
 
 
 class IngredientAddSerializer(ModelSerializer):

@@ -446,7 +446,7 @@ class IngredientPermission(BasePermission):
                 return False
             return True
 
-        if getattr(view, 'action', None) == 'stock_in':
+        if getattr(view, 'action', None) in ['stock_in', 'partial_update']:
 
             if (sklad_xizmetker and getattr(sklad_xizmetker, 'restaurant', None)
             and getattr(sklad_xizmetker, 'role', None)=='storekeeper'):
@@ -462,6 +462,7 @@ class IngredientPermission(BasePermission):
             if (sklad_xizmetker and getattr(sklad_xizmetker, 'restaurant', None) 
             and getattr(sklad_xizmetker, 'role', None)=='storekeeper'):
                 return True
+
 
             return False
 

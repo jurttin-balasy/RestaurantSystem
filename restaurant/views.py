@@ -26,7 +26,7 @@ from .serializers import (
     IngredientSerializer, IngredientDetailSerializer,DishStopResponseSerializer,
     DishDetailSerializer,IngredientAddSerializer, 
     StockTransationSerializer, RestaurantCustomerListSerializer,
-    CategoryEditSerializer, MenuSerializer, IngredientSubtractSerializer
+    CategoryEditSerializer, MenuSerializer, IngredientSubtractSerializer, IngredientPartialpdateSerializer
 )
 
 from order.serializers import OrderListSerializer
@@ -588,6 +588,7 @@ class ReceptItemDetailView(mixins.UpdateModelMixin, mixins.DestroyModelMixin, vi
 
 # ingredient/id/
 class IngredientDetailStockView(mixins.RetrieveModelMixin, 
+                                mixins.UpdateModelMixin,
                                 viewsets.GenericViewSet):
 
     queryset = models.Ingredient.objects.all()
@@ -597,11 +598,20 @@ class IngredientDetailStockView(mixins.RetrieveModelMixin,
     pagination_class = None
 
     def get_serializer_class(self):
+        if self.action == 'partial_update':
+            return IngredientPartialpdateSerializer
+        
         if self.action == 'stock_in':
             return IngredientAddSerializer
         if self.action == 'stock_out':
             return IngredientSubtractSerializer
         return super().get_serializer_class()
+
+
+    # ingredients/id PATCH
+    @extend_schema(methods=['PATCH'], request=IngredientPartialpdateSerializer, responses={200:IngredientPartialpdateSerializer})
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
 
 
 
