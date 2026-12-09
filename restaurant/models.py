@@ -118,8 +118,8 @@ class Ingredient(models.Model):
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name='ingredients')
     name = models.CharField(verbose_name="Ingredient ati")
     unit = models.CharField(max_length=12, choices=UNITS, verbose_name='Olshem birligi')
-    current_stock = models.DecimalField(max_digits=10, null=True, blank=True, decimal_places=3, verbose_name="Mugdari", validators=[MinValueValidator(0)])
-    min_stock = models.DecimalField(max_digits=10, decimal_places=3, verbose_name='minimum mugdar', null=True, blank=True)
+    current_stock = models.DecimalField(max_digits=10, null=True, blank=True, decimal_places=3, verbose_name="Mugdari", validators=[MinValueValidator(0)], default=0)
+    min_stock = models.DecimalField(max_digits=10, decimal_places=3, verbose_name='minimum mugdar', null=True, blank=True, default=0)
     
     def __str__(self):
         return self.name
