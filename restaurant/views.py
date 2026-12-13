@@ -515,8 +515,9 @@ class CategoryViewSet(mixins.RetrieveModelMixin,
         if request.method == "POST":
             serializer = self.get_serializer(data=request.data)
             if serializer.is_valid():
-                serializer.save(category=category)
-                return Response(serializer.data, status=status.HTTP_201_CREATED)
+                dish = serializer.save(category=category)
+                response_serializer = DishListSerializer(dish)
+                return Response(response_serializer.data, status=status.HTTP_201_CREATED)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -536,7 +537,8 @@ class DishDetailReceptItemView(mixins.RetrieveModelMixin,
     http_method_names = ['patch', 'delete', 'post', 'get']
 
 
-
+   
+        
     # dishes/id/recipe-items/
     @extend_schema(methods=['get'], responses={200: ReceptItemSerializer(many=True)})
     @extend_schema(methods=['post'], request=ReceptItemSerializer, responses={201:ReceptItemSerializer})
@@ -545,7 +547,7 @@ class DishDetailReceptItemView(mixins.RetrieveModelMixin,
         dish = self.get_object()
 
         if request.method == 'GET':
-            recept_items = dish.recept_items.all()
+            recept_items = dish.recipe_items.all()
             serializer = ReceptItemSerializer(recept_items, many=True)
             return Response(serializer.data, status=status.HTTP_200_OK)
 

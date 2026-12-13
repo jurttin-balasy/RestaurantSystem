@@ -91,7 +91,7 @@ class ReceptItem(models.Model):
         ('none', 'olshem birligi')
     )
 
-    dish = models.ForeignKey(Dish, on_delete=models.CASCADE, related_name='recept_items')
+    dish = models.ForeignKey(Dish, on_delete=models.CASCADE, related_name='recipe_items')
     ingredient = models.ForeignKey('Ingredient', on_delete=models.PROTECT, related_name='ingredient', null=True, blank=True)
     quantity_per_serving = models.DecimalField(max_digits=8, decimal_places=3, validators=[MinValueValidator(0.001)], verbose_name='Mugdari')
     unit = models.CharField(choices=UNIT, max_length=10, verbose_name='olshem birligi', default='none')

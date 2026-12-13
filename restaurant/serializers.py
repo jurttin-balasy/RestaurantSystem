@@ -78,7 +78,7 @@ class CategoryEditSerializer(ModelSerializer):
     class Meta:
         model = models.Category
         fields = ('id', 'restaurant', 'name', 'order_index')
-        read_only_fields = ('restaurant', 'order_index')
+        read_only_fields = ('restaurant', )
         
 
 class DishCreateSerializer(ModelSerializer):
@@ -91,21 +91,21 @@ class DishCreateSerializer(ModelSerializer):
 class DishListSerializer(ModelSerializer):
     class Meta:
         model = models.Dish
-        fields = ('id', 'category', 'name', 'price', 'is_available', 'description')
+        fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recipe_items')
         read_only_fields = ('category', )
 
 
 class DishDetailSerializer(ModelSerializer):
     class Meta:
         model = models.Dish
-        fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recept_items')
+        fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recipe_items')
         read_only_fields = ('category', 'recept-items')
 
 
 class DishStopResponseSerializer(ModelSerializer):
     class Meta:
         model = models.Dish
-        fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recept_items')
+        fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recipe_items')
 
 class DishStoplistSerializer(ModelSerializer):
     class Meta:
