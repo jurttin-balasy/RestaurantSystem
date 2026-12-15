@@ -10,9 +10,9 @@ from django.db.models import F
 from USErs.serializer import (
     XizmetkerSerializer
 )
-
+from drf_spectacular.types import OpenApiTypes
 from django.db.models import Exists, OuterRef
-
+import django_filters
 from order.models import Order 
 from reservation.models import Reservation 
 
@@ -47,6 +47,13 @@ from .permissions import (
 from reservation.permissions import ReservationPermission
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 
+
+class StockTransactionFilter(django_filters.FilterSet):
+    date = django_filters.DateFilter(field_name="created_at")
+
+    class Meta:
+        model = models.StockTransaction
+        fields = ["date"]
 
 # api/restaurants/, api/restaurants/id , actions = ['categories', 'staff', 'reservations', 'tables', 'ingredients', 'stock-transactions', 'menu', 'stats']
 class RestaurantViewSet(viewsets.ModelViewSet):
@@ -331,8 +338,17 @@ class RestaurantViewSet(viewsets.ModelViewSet):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+
+
     # restaurants/id/stock-transactions/
-    @extend_schema(methods=['GET'], responses={200:StockTransationSerializer(many=True)}, filters=False)
+    @extend_schema(methods=['GET'], responses={200:StockTransationSerializer(many=True)}, filters=False, parameters=[
+        OpenApiParameter(
+            name='date',
+            type=OpenApiTypes.DATE,
+            location=OpenApiParameter.QUERY,
+            description='Aniq sane boyinsha filtr'
+        )
+    ])
     @action(detail=True, methods=['get'], url_path='stock-transactions')
     def stock_transactions(self, request, pk=None):
         restaurant = self.get_object()
@@ -340,11 +356,21 @@ class RestaurantViewSet(viewsets.ModelViewSet):
         if request.method == 'GET':
 
             transactions = models.StockTransaction.objects.filter(ingredient__in=restaurant.ingredients.all()).order_by('-created_at')
-            page = self.paginate_queryset(transactions)
+            filterset = StockTransactionFilter(request.query_params, queryset=transactions)
+            if not filterset.is_valid():
+                return Response(filterset.errors, status=status.HTTP_400_BAD_REQUEST)
+
+            filtered_qs = filterset.qs
+
+            page = self.paginate_queryset(filtered_qs)
             if page is not None:
                 serializer = StockTransationSerializer(page, many=True)
-
                 return self.get_paginated_response(serializer.data)
+
+            serializer = StockTransationSerializer(filtered_qs, many=True)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
+        
 
 
 
