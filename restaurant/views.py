@@ -536,8 +536,6 @@ class DishDetailReceptItemView(mixins.RetrieveModelMixin,
     pagination_class = None
     http_method_names = ['patch', 'delete', 'post', 'get']
 
-
-   
         
     # dishes/id/recipe-items/
     @extend_schema(methods=['get'], responses={200: ReceptItemSerializer(many=True)})

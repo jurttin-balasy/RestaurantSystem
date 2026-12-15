@@ -2,10 +2,12 @@ from . import models
 from rest_framework.serializers import (
     ModelSerializer, DecimalField, 
     ValidationError, TimeField, ReadOnlyField,
-    CharField, SerializerMethodField
+    CharField, SerializerMethodField, PrimaryKeyRelatedField
 )
 
 from USErs.models import RestoranAdminmodel
+from django.db import transaction
+
 
 class AdminMiniSerializer(ModelSerializer):
     phone_number = ReadOnlyField(source='user.phone_number')
@@ -81,25 +83,63 @@ class CategoryEditSerializer(ModelSerializer):
         read_only_fields = ('restaurant', )
         
 
+class ReceptItemNestedCreateSerializer(ModelSerializer):
+    ingredient = PrimaryKeyRelatedField(queryset = models.Ingredient.objects.all() , required=True, allow_null=False)
+
+    class Meta:
+        model = models.ReceptItem
+        fields = ('ingredient', 'quantity_per_serving', 'unit')
+
+
+
 class DishCreateSerializer(ModelSerializer):
+    recipe_items = ReceptItemNestedCreateSerializer(many=True, required=False)
+
+
     class Meta:
         model = models.Dish
-        fields = ('id', 'category', 'name', 'is_available', 'price', 'description')
+        fields = ('id', 'category', 'name', 'is_available', 'price', 'description', 'recipe_items')
         read_only_fields = ('category', 'description', 'is_available')
 
+    def validate_recipe_items(self, items):
+        seen_ingredients = set()
+        for item in items:
+            ingredient = item['ingredient']
+            if ingredient.id in seen_ingredients:
+                raise ValidationError(
+                    f"'{ingredient.name}' ingredientin bir taom retseptine eki márte qosıp bolmaydı."
+                )
+
+            seen_ingredients.add(ingredient.id)
+
+        return items
+
+    @transaction.atomic
+    def create(self, validated_data):
+        recipe_items_data = validated_data.pop('recipe_items', [])
+        dish = models.Dish.objects.create(**validated_data)
+
+        if recipe_items_data:
+            models.ReceptItem.objects.bulk_create([
+                models.ReceptItem(dish=dish, **item_data)
+                for item_data in recipe_items_data
+            ])
+
+        return dish
 
 class DishListSerializer(ModelSerializer):
     class Meta:
         model = models.Dish
         fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recipe_items')
-        read_only_fields = ('category', )
+        read_only_fields = ('category', 'recipe_items')
+
 
 
 class DishDetailSerializer(ModelSerializer):
     class Meta:
         model = models.Dish
         fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recipe_items')
-        read_only_fields = ('category', 'recept-items')
+        read_only_fields = ('category', 'recipe_items')
 
 
 class DishStopResponseSerializer(ModelSerializer):
