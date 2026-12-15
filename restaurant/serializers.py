@@ -101,6 +101,9 @@ class DishCreateSerializer(ModelSerializer):
         fields = ('id', 'category', 'name', 'is_available', 'price', 'description', 'recipe_items')
         read_only_fields = ('category', 'description', 'is_available')
 
+
+
+
     def validate_recipe_items(self, items):
         seen_ingredients = set()
         for item in items:
@@ -113,6 +116,20 @@ class DishCreateSerializer(ModelSerializer):
             seen_ingredients.add(ingredient.id)
 
         return items
+
+    
+    def validate(self, attrs):
+        category = self.context.get('category')
+        items = attrs.get('recipe_items', [])
+
+        if category and items:
+            for item in items:
+                ingredient = item['ingredient']
+                if ingredient.restaurant_id != category.restaurant_id:
+                    raise ValidationError({
+                        "recipe_items": f"'{ingredient.name}' ushbu restoran omboriga tegishli emas!"
+                    })
+        return attrs
 
     @transaction.atomic
     def create(self, validated_data):
