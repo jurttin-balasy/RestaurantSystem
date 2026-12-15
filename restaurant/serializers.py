@@ -99,7 +99,7 @@ class DishCreateSerializer(ModelSerializer):
     class Meta:
         model = models.Dish
         fields = ('id', 'category', 'name', 'is_available', 'price', 'description', 'recipe_items')
-        read_only_fields = ('category', 'description', 'is_available')
+        read_only_fields = ('category', 'is_available')
 
 
 
