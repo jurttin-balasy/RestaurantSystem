@@ -680,7 +680,7 @@ class IngredientDetailStockView(mixins.RetrieveModelMixin,
         ingredient.save()
 
         models.StockTransaction.objects.create(
-            type='in', ingredient = ingredient, reason=f"Skladqa {quantity} {ingredient.unit} {ingredient.name} qosildi!",
+            type='in', ingredient = ingredient, reason=f"На склад добавили  {quantity} {ingredient.unit} {ingredient.name}",
             quantity = quantity
         )
 
@@ -702,7 +702,7 @@ class IngredientDetailStockView(mixins.RetrieveModelMixin,
         ingredient.save()
 
         models.StockTransaction.objects.create(
-            type='out', ingredient=ingredient, reason=f"{reason} --- {ingredient.name} -- {quantity} mugdar alinip taslandi!", quantity=quantity
+            type='out', ingredient=ingredient, reason=f"{reason} --- Было взято {quantity}   {ingredient.name}", quantity=quantity
         )
 
         response_data = IngredientSerializer(ingredient)
