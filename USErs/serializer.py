@@ -275,7 +275,12 @@ class RestoranAdminSerializer(ModelSerializer):
         read_only_fields = ('role',)
 
 
+    def validate_phone_number(self, value):
+        if CustomUser.objects.filter(phone_number=value).exists():
+            raise ValidationError("Bul telefon nomer nomer alleqashan dizimnen otken!")
+        return value
 
+    
     def create(self, validated_data):
         user_data = validated_data.pop('user')
 

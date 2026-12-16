@@ -163,7 +163,7 @@ class OrderItemView(mixins.RetrieveModelMixin,
                             type="out",
                             ingredient_id=ing_id,
                             quantity=total_required,
-                            reason=f"#{order.id} ushin {total_required} mugdar ingredient sheship alindi!"
+                            reason=f"#Заказ {order.id}: {dish.name} x{item.quantity}"
                         )
                     )
 

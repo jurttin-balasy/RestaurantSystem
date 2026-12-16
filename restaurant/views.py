@@ -49,7 +49,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 
 
 class StockTransactionFilter(django_filters.FilterSet):
-    date = django_filters.DateFilter(field_name="created_at")
+    date = django_filters.DateFilter(
+        field_name="created_at",
+        lookup_expr='date',
+        input_formats = ["%Y-%m-%d", "%d-%m-%Y", "%d.%m.%Y", "%Y.%m.%d"],
+    )
 
     class Meta:
         model = models.StockTransaction
@@ -147,7 +151,7 @@ class RestaurantViewSet(viewsets.ModelViewSet):
 
 
 
-    # restaurants/id/categories/
+    # restaurants/id/categories
     @extend_schema(methods=['GET'], responses={200: CategoryListSerializer(many=True)}, filters=False)
     @extend_schema(methods=['POST'], request=CategoryListSerializer, responses={201:CategoryListSerializer}, filters=False)
     @action(detail=True, methods=['post', 'get'], url_path='categories')
@@ -172,7 +176,7 @@ class RestaurantViewSet(viewsets.ModelViewSet):
 
 
 
-    # restaurants/id/tables/
+    # restaurants/id/tables
     @extend_schema(
         methods=['get'],
         parameters=[
@@ -236,7 +240,7 @@ class RestaurantViewSet(viewsets.ModelViewSet):
             return Response(status=status.HTTP_400_BAD_REQUEST)
 
 
-    # restaurants/id/ingredients/
+    # restaurants/id/ingredients
     @extend_schema(methods=['get'], responses={200:IngredientSerializer(many=True)}, filters=False)
     @extend_schema(methods=['post'], request=IngredientSerializer, responses={201:IngredientSerializer}, filters=False)
     @action(detail=True, methods=['get', 'post'], url_path='ingredients')
@@ -303,7 +307,7 @@ class RestaurantViewSet(viewsets.ModelViewSet):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-    # restaurants/id/orders/
+    # restaurants/id/orders
     @extend_schema(methods=['GET'],responses={200: OrderListSerializer(many=True)},filters=False)
     @extend_schema(methods=['POST'],request=OrderListSerializer, responses={201: OrderListSerializer})
     @action(detail=True, methods=['get', 'post'], url_path='orders')
@@ -339,8 +343,7 @@ class RestaurantViewSet(viewsets.ModelViewSet):
 
 
 
-
-    # restaurants/id/stock-transactions/
+    # restaurants/id/stock-transactions
     @extend_schema(methods=['GET'], responses={200:StockTransationSerializer(many=True)}, filters=False, parameters=[
         OpenApiParameter(
             name='date',
@@ -488,7 +491,7 @@ class RestaurantViewSet(viewsets.ModelViewSet):
         
 
 
-#categories/id/
+#categories/id
 class CategoryViewSet(mixins.RetrieveModelMixin,
                       mixins.UpdateModelMixin,
                       mixins.DestroyModelMixin,
@@ -563,6 +566,32 @@ class DishDetailReceptItemView(mixins.RetrieveModelMixin,
     http_method_names = ['patch', 'delete', 'post', 'get']
 
 
+    def get_serializer_class(self):
+        if self.action == 'partial_update':
+            return DishDetailSerializer
+        return super().get_serializer_class()
+
+
+    @extend_schema(
+        request=DishDetailSerializer,
+        responses={200: DishListSerializer}
+    )
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+
+     
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+
+        if getattr(instance, '_prefetched_objects_cache', None):
+            instance._prefetched_objects_cache = {}
+
+    
+        response_serializer = DishDetailSerializer(instance, context={'request': request})
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
+
+    
     # dishes/id/recipe-items/
     @extend_schema(methods=['get'], responses={200: ReceptItemSerializer(many=True)})
     @extend_schema(methods=['post'], request=ReceptItemSerializer, responses={201:ReceptItemSerializer})

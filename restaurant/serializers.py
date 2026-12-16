@@ -153,10 +153,12 @@ class DishListSerializer(ModelSerializer):
 
 
 class DishDetailSerializer(ModelSerializer):
+    recipe_items = ReceptItemNestedCreateSerializer(many=True)
+    
     class Meta:
         model = models.Dish
         fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recipe_items')
-        read_only_fields = ('category', 'recipe_items')
+        read_only_fields = ('category', )
 
 
 class DishStopResponseSerializer(ModelSerializer):
