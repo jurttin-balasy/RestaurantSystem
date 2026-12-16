@@ -26,7 +26,7 @@ from .serializers import (
     IngredientSerializer, IngredientDetailSerializer,DishStopResponseSerializer,
     DishDetailSerializer,IngredientAddSerializer, 
     StockTransationSerializer, RestaurantCustomerListSerializer,
-    CategoryEditSerializer, MenuSerializer, IngredientSubtractSerializer, IngredientPartialpdateSerializer
+    CategoryEditSerializer, MenuSerializer, IngredientSubtractSerializer, IngredientPartialpdateSerializer, DishUpdateSerializer
 )
 
 from order.serializers import OrderListSerializer
@@ -553,11 +553,7 @@ class CategoryViewSet(mixins.RetrieveModelMixin,
 
 
 # dishes/id/             
-class DishDetailReceptItemView(mixins.RetrieveModelMixin,
-                               mixins.UpdateModelMixin,
-                               mixins.DestroyModelMixin,
-                               viewsets.GenericViewSet
-                               ):
+class DishDetailReceptItemView(mixins.RetrieveModelMixin,mixins.UpdateModelMixin,mixins.DestroyModelMixin, viewsets.GenericViewSet):
     
     queryset = models.Dish.objects.all()
     serializer_class = DishDetailSerializer
@@ -568,13 +564,13 @@ class DishDetailReceptItemView(mixins.RetrieveModelMixin,
 
     def get_serializer_class(self):
         if self.action == 'partial_update':
-            return DishDetailSerializer
+            return DishUpdateSerializer
         return super().get_serializer_class()
 
 
     @extend_schema(
-        request=DishDetailSerializer,
-        responses={200: DishListSerializer}
+        request=DishUpdateSerializer,
+        responses={200: DishDetailSerializer}
     )
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -584,9 +580,7 @@ class DishDetailReceptItemView(mixins.RetrieveModelMixin,
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
 
-        if getattr(instance, '_prefetched_objects_cache', None):
-            instance._prefetched_objects_cache = {}
-
+        instance.refresh_from_db()
     
         response_serializer = DishDetailSerializer(instance, context={'request': request})
         return Response(response_serializer.data, status=status.HTTP_200_OK)

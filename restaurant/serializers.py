@@ -150,15 +150,69 @@ class DishListSerializer(ModelSerializer):
         fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recipe_items')
         read_only_fields = ('category', 'recipe_items')
 
+class DishUpdateSerializer(ModelSerializer):
+    recipe_items = ReceptItemNestedCreateSerializer(many=True, required=False)
 
+
+    class Meta:
+        model = models.Dish
+        fields = ('name', 'price', 'description', 'is_available', 'recipe_items')
+
+    def validate_recipe_items(self, items):
+        seen_ingredients = set()
+        for item in items:
+            ingredient = item['ingredient']
+            if ingredient.id in seen_ingredients:
+                raise ValidationError(
+                    f"'{ingredient.name}' ingredientini bitta taom retseptiga ikki marta kiritib bo'lmaydi."
+                )
+            seen_ingredients.add(ingredient.id)
+        return items
+
+    def validate(self, attrs):
+        items = attrs.get('recipe_items')
+        if items is not None and self.instance:
+            restaurant_id = self.instance.category.restaurant_id
+            for item in items:
+                ingredient = item['ingredient']
+                if ingredient.restaurant_id != restaurant_id:
+                    raise ValidationError({
+                        "recipe_items": f"'{ingredient.name}' ushbu restoran omboriga tegishli emas!"
+                    })
+        return attrs
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        recipe_items_data = validated_data.pop('recipe_items', None)
+
+        instance = super().update(instance, validated_data)
+
+        if recipe_items_data is not None:
+            keep_ingredient_ids = []
+            for item_data in recipe_items_data:
+                ingredient = item_data['ingredient']
+                keep_ingredient_ids.append(ingredient.id)
+                models.ReceptItem.objects.update_or_create(
+                    dish=instance,
+                    ingredient=ingredient,
+                    defaults={
+                        'quantity_per_serving': item_data['quantity_per_serving'],
+                        'unit': item_data.get('unit', 'none'),
+                    }
+                )
+
+            # Ro'yxatda yuborilmagan (olib tashlangan) eski ingredientlarni o'chirish
+            instance.recipe_items.exclude(ingredient_id__in=keep_ingredient_ids).delete()
+
+        return instance
 
 class DishDetailSerializer(ModelSerializer):
-    recipe_items = ReceptItemNestedCreateSerializer(many=True)
-    
+    # recipe_items = ReceptItemNestedCreateSerializer(many=True)
+
     class Meta:
         model = models.Dish
         fields = ('id', 'category', 'name', 'price', 'is_available', 'description', 'recipe_items')
-        read_only_fields = ('category', )
+        read_only_fields = ('category', 'recipe_items')
 
 
 class DishStopResponseSerializer(ModelSerializer):
